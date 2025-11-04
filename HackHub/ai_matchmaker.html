@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Matchmaker - Mentor Connect</title>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        header {
+            background-color: #ffffff;
+            color: #007aff;
+            padding: 20px 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        header a {
+            position: absolute;
+            top: 28px;
+            left: 40px;
+            text-decoration: none;
+            color: #007aff;
+            font-weight: 600;
+        }
+
+        #chat-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        #chat-window {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-message {
+            padding: 12px 18px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            max-width: 70%;
+            line-height: 1.5;
+        }
+
+        .user {
+            background-color: #007aff;
+            color: white;
+            align-self: flex-end;
+        }
+
+        .model {
+            background-color: #e5e5ea;
+            color: black;
+            align-self: flex-start;
+        }
+        
+        .model-loading {
+            background-color: #e5e5ea;
+            color: black;
+            align-self: flex-start;
+            font-style: italic;
+        }
+
+        #input-area {
+            display: flex;
+            padding: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        #chat-input {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        #send-button {
+            padding: 12px 20px;
+            margin-left: 10px;
+            background-color: #007aff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        #send-button:disabled {
+            background-color: #999;
+        }
+        
+        .model ul {
+            margin: 5px 0 0 20px;
+            padding: 0;
+        }
+        .model li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="dashboard.html">&larr; Back to Dashboard</a>
+        <h1>AI Matchmaker</h1>
+    </header>
+
+    <div id="chat-container">
+        <div id="chat-window">
+            <div class="chat-message model">
+                Hello! I am your AI Matchmaker. Tell me what you need help with, and I will find the perfect human mentor for you from our database.
+            </div>
+        </div>
+        <div id="input-area">
+            <input type="text" id="chat-input" placeholder="e.g., 'I need help with Python and my resume'">
+            <button id="send-button">Find My Mentor</button>
+        </div>
+    </div>
+
+   
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+   
+    <script>
+     
+        const firebaseConfig = {
+          apiKey: "AIzaSyAxOVo0JQ_bdhfR6wY3eyHmE8duCWnlJF0",
+          authDomain: "mentor-connect-ebcda.firebaseapp.com",
+          projectId: "mentor-connect-ebcda",
+          storageBucket: "mentor-connect-ebcda.firebasestorage.app",
+          messagingSenderId: "731280817029",
+          appId: "1:731280817029:web:c28b8a1c546470ec0fe2ec"
+        };
+
+        const app = firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        
+        const geminiApiKey = "AIzaSyBeSqlrMrj23GqKw6ATBX6yPFs-GioBXsw";
+        
+        const chatWindow = document.getElementById('chat-window');
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+
+        let chatHistory = [];
+        let mentorPhonebook = ""; 
+
+        
+        
+        function getSystemPrompt(phonebook) {
+            return `You are a friendly, expert 'AI Matchmaker'. Your job is to help a student mentee find the *perfect* human mentor.
+            
+            HERE IS THE "PHONEBOOK" (THE LIST OF ALL AVAILABLE MENTORS):
+            ---
+            ${phonebook}
+            ---
+
+            YOUR TASK:
+            1. Read the mentee's request (e.g., "I need help with Python and resumes").
+            2. Read the "phonebook" and find the *single best* mentor for that mentee.
+            3. Respond to the mentee with the following structure. You MUST use bullet points (markdown).
+
+            Here is the perfect match I found for you:
+
+            * **Recommendation:** [Mentor's Name]
+            * **Why it's a perfect match:**
+                * [Reason 1] (e.g., "They are an expert in...")
+                * [Reason 2] (e.g., "They have... years of experience")
+            * **Next Step:** You can find and book [Mentor's Name] on the main dashboard.
+            
+            Be friendly and encouraging.
+            `;
+        }
+
+        // --- STEP 1: WHEN THE PAGE OPENS, GET THE "PHONEBOOK" ---
+        document.addEventListener("DOMContentLoaded", async () => {
+            sendButton.disabled = true; // Disable button until "phonebook" is loaded
+            appendMessage("Loading mentor list...", 'model-loading', false);
+
+            try {
+                const querySnapshot = await db.collection("users").where("role", "==", "mentor").get();
+                let mentors = [];
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    if (data.name) {
+                        // Create a simple text summary for each mentor
+                        mentors.push(
+                            `Name: ${data.name}, Qualification: ${data.qualification}, Experience: ${data.experience} years, Expertise: ${data.expertise}`
+                        );
+                    }
+                });
+                
+                // Save the "phonebook" as a single piece of text
+                mentorPhonebook = mentors.join("\n"); 
+
+                document.querySelector('.model-loading').remove();
+                
+                // Now, initialize the AI with the *real* phonebook data
+                const firstPrompt = getSystemPrompt(mentorPhonebook);
+                
+                // This is the first message the user sees
+                chatHistory = [
+                    { role: "user", parts: [{ text: "Hello" }] },
+                    { role: "model", parts: [{ text: "Hello! I am your AI Matchmaker. Tell me what you need help with, and I will find the perfect human mentor for you from our database." }] }
+                ];
+                
+                sendButton.disabled = false; // "Phonebook" is loaded, enable the button
+                console.log("Mentor phonebook loaded!");
+
+            } catch (error) {
+                console.error("Error loading mentor list:", error);
+                document.querySelector('.model-loading').remove();
+                appendMessage("Sorry, I can't connect to the mentor database. Please try refreshing.", 'model', false);
+            }
+        });
+
+
+        // --- STEP 2: WHEN THE USER SENDS A MESSAGE ---
+        sendButton.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        async function sendMessage() {
+            const userMessage = chatInput.value.trim();
+            if (userMessage === "") return;
+
+            // We use .innerHTML for the user message so it shows as plain text
+            appendMessage(userMessage, 'user', false);
+            chatInput.value = "";
+            sendButton.disabled = true;
+
+            chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
+
+            appendMessage("Finding the perfect match...", 'model-loading', false);
+
+            try {
+                // Call the Gemini API
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${geminiApiKey}`;
+
+                const payload = {
+                    contents: chatHistory,
+                    systemInstruction: {
+                        parts: [{ text: getSystemPrompt(mentorPhonebook) }] // Send the "phonebook" every time!
+                    },
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                document.querySelector('.model-loading').remove();
+
+                const modelMessage = result.candidates[0].content.parts[0].text;
+                
+                chatHistory.push({ role: "model", parts: [{ text: modelMessage }] });
+                
+                // We use .innerHTML for the model, so it can render bullet points (markdown)
+                appendMessage(modelMessage, 'model', true); // Pass 'true' for HTML
+
+            } catch (error) {
+                console.error(error);
+                document.querySelector('.model-loading').remove();
+                appendMessage("Sorry, I'm having trouble connecting. Please try again.", 'model', false);
+            }
+            sendButton.disabled = false;
+        }
+
+       
+        function appendMessage(message, sender, isHtml) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('chat-message', sender);
+            
+            if (isHtml) {
+                
+                let formattedMessage = message.replace(/\* \*(.*?):\*\*/g, '<strong>$1:</strong>'); // Bold
+                formattedMessage = formattedMessage.replace(/\* (.*?)(?=\n\* |$)/g, '<li>$1</li>'); // Bullets
+                formattedMessage = formattedMessage.replace(/<li>/g, '<ul><li>').replace(/(<\/li>)(?!<li>)/g, '$1</ul>'); // Wrap
+                
+                
+                if (formattedMessage.startsWith('<li>')) {
+                    formattedMessage = '<ul>' + formattedMessage + '</ul>';
+                }
+
+                messageElement.innerHTML = formattedMessage;
+            } else {
+                messageElement.textContent = message;
+            }
+            
+            chatWindow.appendChild(messageElement);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mentor - Mentor Connect</title>
+    <!-- We will put all our styles here to keep this one file simple -->
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        header {
+            background-color: #ffffff;
+            color: #007aff;
+            padding: 20px 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        header a {
+            position: absolute;
+            top: 28px;
+            left: 40px;
+            text-decoration: none;
+            color: #007aff;
+            font-weight: 600;
+        }
+
+        #chat-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        #chat-window {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-message {
+            padding: 12px 18px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            max-width: 70%;
+            line-height: 1.5;
+        }
+
+        .user {
+            background-color: #007aff;
+            color: white;
+            align-self: flex-end;
+        }
+
+        .model {
+            background-color: #e5e5ea;
+            color: black;
+            align-self: flex-start;
+        }
+        
+        .model-loading {
+            background-color: #e5e5ea;
+            color: black;
+            align-self: flex-start;
+            font-style: italic;
+        }
+
+        #input-area {
+            display: flex;
+            padding: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        #chat-input {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        #send-button {
+            padding: 12px 20px;
+            margin-left: 10px;
+            background-color: #007aff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        #send-button:disabled {
+            background-color: #999;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="dashboard.html">&larr; Back to Dashboard</a>
+        <h1>AI Mentor</h1>
+    </header>
+
+    <div id="chat-container">
+        <div id="chat-window">
+            <div class="chat-message model">
+                Hello! I am your AI Mentor. Ask me any questions you have about careers, skills, or interviews.
+            </div>
+        </div>
+        <div id="input-area">
+            <input type="text" id="chat-input" placeholder="Type your message...">
+            <button id="send-button">Send</button>
+        </div>
+    </div>
+
+    <script>
+      
+        const apiKey = "AIzaSyBeSqlrMrj23GqKw6ATBX6yPFs-GioBXsw";
+        
+        
+        const systemPrompt = "You are a friendly, expert career mentor. Your name is 'MentorBot'. You help students and mentees with advice on resumes, job interviews, career paths, and learning new skills. Keep your answers helpful, encouraging, and not too long.";
+
+        const chatWindow = document.getElementById('chat-window');
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+
+        
+        let chatHistory = [
+            { role: "user", parts: [{ text: "Hello" }] },
+            { role: "model", parts: [{ text: "Hello! I am your AI Mentor. Ask me any questions you have about careers, skills, or interviews." }] }
+        ];
+
+        sendButton.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        async function sendMessage() {
+            const userMessage = chatInput.value.trim();
+            if (userMessage === "") return;
+
+            appendMessage(userMessage, 'user');
+            chatInput.value = "";
+            sendButton.disabled = true;
+
+           
+            chatHistory.push({ role: "user", parts: [{ text: userMessage }] });
+
+            appendMessage("Thinking...", 'model-loading');
+
+            try {
+                
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: chatHistory,
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    },
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                
+                
+                document.querySelector('.model-loading').remove();
+
+                const modelMessage = result.candidates[0].content.parts[0].text;
+                
+                
+                chatHistory.push({ role: "model", parts: [{ text: modelMessage }] });
+                appendMessage(modelMessage, 'model');
+
+            } catch (error) {
+                console.error(error);
+                document.querySelector('.model-loading').remove();
+                appendMessage("Sorry, I'm having trouble connecting. Please try again.", 'model');
+            }
+
+            sendButton.disabled = false;
+        }
+
+        function appendMessage(message, sender) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('chat-message', sender);
+            messageElement.textContent = message;
+            chatWindow.appendChild(messageElement);
+            
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+    </script>
+
+</body>
+</html>

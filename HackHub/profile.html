@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Mentor Connect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>My Profile</h1>
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <button id="logout-button">Logout</button>
+        </nav>
+    </header>
+    <main>
+        <div class="form-container">
+            <h2>Update Your Mentor Profile</h2>
+            <p>This information will be visible to mentees.</p>
+            <form id="profile-form">
+                <div class="form-group">
+                    <label for="profile-name">Full Name</label>
+                    <input type="text" id="profile-name">
+                </div>
+                
+                <!-- NEW FIELD 1 -->
+                <div class="form-group">
+                    <label for="profile-qualification">Highest Qualification</label>
+                    <input type="text" id="profile-qualification" placeholder="e.g., B.Tech, Computer Science">
+                </div>
+
+                <!-- NEW FIELD 2 -->
+                <div class="form-group">
+                    <label for="profile-experience">Years of Experience</label>
+                    <input type="number" id="profile-experience" placeholder="e.g., 5">
+                </div>
+
+                <div class="form-group">
+                    <label for="profile-expertise">Expertise (e.g., Python, AI, React)</label>
+                    <input type="text" id="profile-expertise" placeholder="Separate with commas">
+                </div>
+                <div class="form-group">
+                    <label for="profile-calendly">Your Calendly Link</label>
+                    <input type="url" id="profile-calendly" placeholder="https://calendly.com/your-name">
+                </div>
+                <button type="submit">Save Profile</button>
+            </form>
+        </div>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
+this code is for the profile page ?

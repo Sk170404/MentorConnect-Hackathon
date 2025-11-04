@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Mentor Connect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Find a Mentor</h1>
+        <nav>
+            <a href="profile.html">My Profile</a>
+            <button id="logout-button">Logout</button>
+        </nav>
+    </header>
+    <main>
+
+       
+        <a href="ai_mentor.html" class="ai-button">Chat for General Advice (AI Mentor)</a>
+        <a href="ai_matchmaker.html" class="ai-button-matchmaker">Find My Perfect Mentor (AI Matchmaker)</a>
+
+
+        <div class="search-container">
+            <input type="search" id="search-bar" placeholder="Search by topic (e.g., Python, AI, Career)">
+        </div>
+        <div id="mentor-list-container">
+           
+        </div>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

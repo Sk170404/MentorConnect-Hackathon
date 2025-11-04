@@ -1,0 +1,237 @@
+/* --- Global Styles --- */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f7f6;
+    color: #333;
+    margin: 0;
+    padding: 0;
+}
+
+/* --- Header Styles --- */
+header {
+    background-color: #ffffff;
+    color: #007aff; /* A nice blue */
+    padding: 20px 40px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+header nav a,
+header nav button {
+    margin-left: 20px;
+    text-decoration: none;
+    color: #007aff;
+    font-weight: 600;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+header nav a:hover,
+header nav button:hover {
+    color: #0056b3; /* Darker blue on hover */
+}
+
+/* --- Main Content Area --- */
+main {
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Center all main content */
+}
+
+/* --- Form Styles (for Login, Signup, Profile) --- */
+.form-container {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 450px;
+}
+
+.form-container h2 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group input[type="text"],
+.form-group input[type="url"] {
+    width: 95%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.form-group input[type="radio"] {
+    margin-right: 5px;
+}
+
+button[type="submit"] {
+    width: 100%;
+    padding: 14px;
+    background-color: #007aff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button[type="submit"]:hover {
+    background-color: #0056b3;
+}
+
+.form-container p {
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* --- Dashboard Page Styles --- */
+.search-container {
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 30px;
+}
+
+.search-container input {
+    width: 95%;
+    padding: 14px;
+    font-size: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+/* --- Mentor Card Styles (What your JS will create) --- */
+#mentor-list-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 1200px;
+}
+
+.mentor-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 20px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mentor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.mentor-card h3 {
+    margin-top: 0;
+    color: #007aff;
+}
+
+.mentor-card p {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 15px;
+}
+
+.mentor-card a {
+    display: inline-block;
+    padding: 10px 15px;
+    background-color: #007aff;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 0.3s ease;
+}
+
+.mentor-card a:hover {
+    background-color: #0056b3;
+}
+
+a.ai-button {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 20px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    background-color: #ff9500; /* A new, bright color */
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+a.ai-button:hover {
+    background-color: #e68600;
+}
+
+a.ai-button {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 20px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    background-color: #ff9500;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+a.ai-button:hover {
+    background-color: #e68600;
+}
+
+/* This is for the new green button */
+a.ai-button-matchmaker {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 20px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    background-color: #34c759; /* A new, bright GREEN color */
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+a.ai-button-matchmaker:hover {
+    background-color: #2ca049;
+}
